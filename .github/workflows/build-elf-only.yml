@@ -25,6 +25,8 @@ jobs:
 
       - name: Build installer ELF
         run: |
+          # 源码来自 zip，Unix 可执行位可能丢失，这里兜底修复
+          find . -name '*.sh' -not -path './.git/*' -exec chmod +x {} +
           BUILD_VERSION="$(python3 tools/gen_version.py --print)"
           echo "BUILD_VERSION=$BUILD_VERSION" >> "$GITHUB_ENV"
           docker run --rm \
