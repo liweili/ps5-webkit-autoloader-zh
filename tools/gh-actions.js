@@ -200,6 +200,10 @@ async function main() {
       process.stdout.write(`  上传 ${name} ... `);
       console.log(await uploadAsset(token, uploadBase, name, f) ? '✓' : '✗');
     }
+  } else if (cmd === 'del-asset') {
+    const res = await api(token, 'DELETE', `/repos/${OWNER}/${REPO}/releases/assets/${a}`);
+    console.log(`删除附件 ${a}: HTTP ${res.status}`);
+    process.exit([200, 204].includes(res.status) ? 0 : 1);
   } else {
     console.error('未知命令:', cmd);
     process.exit(1);
