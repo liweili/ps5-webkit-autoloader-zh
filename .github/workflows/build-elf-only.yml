@@ -41,6 +41,7 @@ jobs:
           echo "BUILD_VERSION=$BUILD_VERSION" >> "$GITHUB_ENV"
           docker run --rm \
             -e BUILD_VERSION -e BUILD_TYPE \
+            -e ELFLDR_TAG -e PAYLOAD_TAG \
             -v "$PWD":/src -w /src \
             ps5-webkit-autoloader-sdk \
             make clean all
