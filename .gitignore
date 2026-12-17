@@ -3,6 +3,10 @@
 *.bin
 *.o
 
+# 内核漏洞载荷：remote-loader 自带的必需输入，必须随源码入库，
+# 否则 CI 构建的 ELF 缺 kexp.bin，运行时内核漏洞链失败（PS5 27001）。
+!third_party/ps5-webkit-remote-loader/shared/kexp-*.bin
+
 # Generated installer registry, version and metadata
 include/file_registry.h
 include/file_registry.c
