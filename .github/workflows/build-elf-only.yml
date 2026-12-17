@@ -1,0 +1,44 @@
+name: Build Installer ELF Only
+
+# 简体中文版专用工作流：只构建 PS5 安装器 ELF，不构建 PC 端 host.py / exe。
+# 子模块内容已随汉化仓库直接入库，因此 checkout 不启用 submodules。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-elf:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: stable
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build PS5 payload SDK image
+        run: |
+          docker build -t ps5-webkit-autoloader-sdk \
+            -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk \
+            third_party/ps5-webkit-remote-loader
+
+      - name: Build installer ELF
+        run: |
+          BUILD_VERSION="$(python3 tools/gen_version.py --print)"
+          echo "BUILD_VERSION=$BUILD_VERSION" >> "$GITHUB_ENV"
+          docker run --rm \
+            -e BUILD_VERSION -e BUILD_TYPE \
+            -v "$PWD":/src -w /src \
+            ps5-webkit-autoloader-sdk \
+            make clean all
+          mv installer.elf "webkit-autoloader-installer_v${BUILD_VERSION}.elf"
+          ls -lh webkit-autoloader-installer_v*.elf
+          file webkit-autoloader-installer_v*.elf
+
+      - name: Upload installer ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-elf
+          path: webkit-autoloader-installer_v*.elf
+          retention-days: 7
